@@ -3,12 +3,12 @@ plugins {
 }
 
 android {
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId "com.cominatyou.batterytile.standalone"
         minSdk 29
-        targetSdk 36
+        targetSdk 37
         versionCode 21
         versionName "2.0.1"
         multiDexEnabled true
@@ -44,7 +44,7 @@ android {
 
 dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
-    implementation 'androidx.appcompat:appcompat:1.7.1'
-    implementation 'com.google.android.material:material:1.14.0-alpha10'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'com.google.android.material:material:1.14.0'
     implementation 'com.github.K1rakishou:Fuck-Storage-Access-Framework:v1.1.3'
 }

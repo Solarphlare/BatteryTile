@@ -1,6 +1,6 @@
 package com.cominatyou.batterytile.standalone.preferences;
 
-import android.annotation.SuppressLint;
+import android.Manifest;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
@@ -10,17 +10,14 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.res.ResourcesCompat;
 
-import android.Manifest;
-import android.widget.Button;
-import android.widget.TextView;
-
 import com.cominatyou.batterytile.standalone.R;
-import com.cominatyou.batterytile.standalone.databinding.AdbDialogHeaderLayoutBinding;
 import com.cominatyou.batterytile.standalone.databinding.BottomSheetPreferencesBinding;
 import com.cominatyou.batterytile.standalone.databinding.PowerSaveWarningDialogHeaderLayoutBinding;
 import com.cominatyou.batterytile.standalone.debug.DebugDialog;
@@ -96,23 +93,18 @@ public class PreferencesBottomSheet extends BottomSheetDialogFragment {
                 setTileStatePreferenceEnabled(!state);
 
                 binding.tileTextLayout.setEnabled(!state);
-                binding.tileTextLayout.setDescription(getString(state ? R.string.bottom_sheet_preferences_tile_state_disabled_reason : R.string.bottom_sheet_preferences_tile_text_description));
 
                 binding.infoInTitlePreference.setChecked(false);
                 binding.infoInTitlePreference.setEnabled(!state);
-                binding.infoInTitlePreference.setDescription(getString(state ? R.string.bottom_sheet_preferences_tile_state_disabled_reason : R.string.bottom_sheet_preferences_percentage_as_tile_icon_description));
 
                 binding.percentageAsTileIconPreference.setChecked(false);
                 binding.percentageAsTileIconPreference.setEnabled(!state);
-                binding.percentageAsTileIconPreference.setDescription(getString(state ? R.string.bottom_sheet_preferences_tile_state_disabled_reason : R.string.bottom_sheet_preferences_percentage_as_tile_icon_description));
 
                 binding.dynamicTileIconPreference.setChecked(false);
                 binding.dynamicTileIconPreference.setEnabled(!state);
-                binding.dynamicTileIconPreference.setDescription(getString(state ? R.string.bottom_sheet_preferences_tile_state_disabled_reason : R.string.bottom_sheet_preferences_dynamic_tile_icon_description));
 
-                binding.dynamicTileIconPreference.setChecked(false);
-                binding.dynamicTileIconPreference.setEnabled(!state);
-                binding.dynamicTileIconPreference.setDescription(getString(state ? R.string.bottom_sheet_preferences_tile_state_disabled_reason : R.string.bottom_sheet_preferences_dynamic_tile_icon_description));
+                binding.liveTileUpdatesPreference.setChecked(false);
+                binding.liveTileUpdatesPreference.setEnabled(!state);
             }
         });
 
@@ -157,6 +149,10 @@ public class PreferencesBottomSheet extends BottomSheetDialogFragment {
 
         binding.tileStateLayout.setOnClickListener(v -> TileStatePickerDialog.show(requireContext(), inflater, this::updateTileStateDescription));
         updateTileStateDescription();
+
+        binding.liveTileUpdatesPreference.setChecked(preferences.getBoolean("live_tile_updates", false));
+        binding.liveTileUpdatesPreference.setOnClickListener(v -> binding.liveTileUpdatesPreference.toggle());
+        binding.liveTileUpdatesPreference.setOnCheckedChangeListener((self, state) -> preferences.edit().putBoolean("live_tile_updates", state).apply());
 
         binding.tileTextLayout.setOnClickListener(v -> TileTextDisambiguationDialog.show(requireContext(), inflater));
 

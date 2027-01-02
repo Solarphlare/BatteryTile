@@ -90,6 +90,18 @@
             app:preferenceDescription="@string/bottom_sheet_preferences_dynamic_tile_icon_description"
             app:preferenceTitle="@string/bottom_sheet_preferences_dynamic_tile_icon_title" />
 
+        <com.cominatyou.batterytile.standalone.views.ToggleablePreferenceItemView
+            android:id="@+id/live_tile_updates_preference"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/list_item_background_middle"
+            android:clickable="true"
+            android:focusable="true"
+            app:preferenceTitle="@string/live_tile_updates_title"
+            app:preferenceDescription="@string/live_tile_updates_description" />
+
+
         <com.cominatyou.batterytile.standalone.views.PreferenceItemView
             android:id="@+id/tile_state_layout"
             android:layout_width="match_parent"

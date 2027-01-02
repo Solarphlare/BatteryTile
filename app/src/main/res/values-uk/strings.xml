@@ -43,6 +43,7 @@
     <string name="dialog_tile_text_disambiguation_title">Який текст потрібно змінити?</string>
     <string name="activity_edit_tile_text_title">Змінити тексту на плитці</string>
     <string name="activity_edit_tile_text_text_input_hint">Текст на плитці</string>
+    <!-- The following two resources need translations for %h, %w, and %m. Any help would be appreciated! -->
     <string name="activity_edit_discharging_tile_text_info_text">Змініть текст, що відображається на плитці. Наступні значення можуть бути використані для відображення інформації про батарею на плитці:\n\n• %%c: Струм акумулятора в міліамперах\n• %%a: Середній струм акумулятора в міліамперах\n• %%t: Температура акумулятора в градусах Цельсія\n• %%f: Температура акумулятора в градусах Фаренгейта\n• %%v: Напруга акумулятора\n• %%l: Поточний заряд акумулятора у відсотках\n\nТак, наприклад, якщо встановити текст \"Акумулятор: %%l%%\" то на плитці буде відображатися \"Акумулятор: 69%%\".\n\nЯкщо залишити це поле порожнім, то на плитці буде відображатися %1$s</string>
     <string name="activity_edit_charging_tile_text_info_text">Змініть текст, що відображається на плитці. Наступні значення можуть бути використані для відображення інформації про батарею на плитці:\n\n• %%c: Струм акумулятора в міліамперах\n• %%a: Середній струм акумулятора в міліамперах\n• %%t: Температура акумулятора в градусах Цельсія\n• %%f: Температура акумулятора в градусах Фаренгейта\n• %%v: Напруга акумулятора\n• %%l: Поточний заряд акумулятора у відсотках\n\nТак, наприклад, якщо встановити текст \"Акумулятор: %%l%%\" то на плитці буде відображатися \"Акумулятор: 69%%\".\n\nЯкщо залишити це поле порожнім, то на плитці буде відображатися %1$s</string>
     <string name="activity_edit_tile_text_info_text_default_charging">відсоток заряду та приблизний час заряджання.</string>
@@ -63,9 +64,11 @@
     <string name="live_tile_updates_description">Update the tile\'s text every five seconds, as opposed to only when the battery\'s level or state changes.</string>
     <string name="debug_dialog_title">"Collecting Debug Info"</string>
     <string name="debug_dialog_initial_description">This won\'t take very long.</string>
-    <string name="debug_dialog_collecting_info_description">Collecting battery info… (pass %1$d)</string>
+    <string name="debug_dialog_collecting_info_description">Collecting battery info…</string>
     <string name="debug_dialog_connect_to_power_description">Please connect your device to power to continue.</string>
     <string name="debug_dialog_disconnect_from_power_description">Please disconnect your device from power to continue.</string>
     <string name="debug_dialog_failed_to_save_report_toast">Failed to save report</string>
+    <string name="preferences_bottom_sheet_update_available_title">Update Available</string>
+    <string name="preferences_bottom_sheet_update_available_description">A new version of Battery Tile is available. Tap to download.</string>
     <string name="live_tile_updates_title">Live tile updates</string>
 </resources>

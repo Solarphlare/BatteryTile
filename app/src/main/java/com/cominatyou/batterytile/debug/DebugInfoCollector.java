@@ -26,6 +26,7 @@ import com.github.k1rakishou.fsaf.callback.FileCreateCallback;
 import com.github.k1rakishou.fsaf.file.ExternalFile;
 import com.github.k1rakishou.fsaf.file.FileDescriptorMode;
 import com.github.k1rakishou.fsaf.manager.base_directory.DirectoryManager;
+import com.google.android.material.progressindicator.CircularProgressIndicator;
 
 import java.io.FileOutputStream;
 import java.util.concurrent.ExecutorService;
@@ -47,7 +48,9 @@ public class DebugInfoCollector {
 
         final int plugState = initialBatteryIntent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
         final boolean isPluggedIn = plugState != 0;
-        collectBatteryInfoPasses(context, dialog, debugInfo, isPluggedIn);
+
+        // Phase 1 (0% to 50%)
+        collectBatteryInfoPasses(context, dialog, debugInfo, isPluggedIn, 0);
 
         if (!isPluggedIn) {
             context.getMainExecutor().execute(() -> dialog.setMessage(context.getString(R.string.debug_dialog_connect_to_power_description)));
@@ -58,10 +61,9 @@ public class DebugInfoCollector {
                     final int newStatus = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
                     if (newStatus != 0) {
                         context.unregisterReceiver(this);
-                        // Use the provided executor to run the second collection pass off the main thread.
                         executorService.submit(() -> {
-                            collectBatteryInfoPasses(context, dialog, debugInfo, true);
-                            // Switch to Main Thread before interacting with UI or FileChooser
+                            // Phase 2 (50% to 100%)
+                            collectBatteryInfoPasses(context, dialog, debugInfo, true, 50);
                             context.getMainExecutor().execute(() -> shareReport(context, dialog, debugInfo.toString()));
                         });
                     }
@@ -78,8 +80,7 @@ public class DebugInfoCollector {
                     if (newStatus == 0) {
                         context.unregisterReceiver(this);
                         executorService.submit(() -> {
-                            collectBatteryInfoPasses(context, dialog, debugInfo, false);
-                            // Switch to Main Thread before interacting with UI or FileChooser
+                            collectBatteryInfoPasses(context, dialog, debugInfo, false, 50);
                             context.getMainExecutor().execute(() -> shareReport(context, dialog, debugInfo.toString()));
                         });
                     }
@@ -89,22 +90,61 @@ public class DebugInfoCollector {
         }
     }
 
-    private static void collectBatteryInfoPasses(Context context, AlertDialog dialog, StringBuilder debugInfo, boolean isCharging) {
-        for (int i = 1; i <= 3; i++) {
-            final int passNumber = i;
-            context.getMainExecutor().execute(() -> dialog.setMessage(context.getString(R.string.debug_dialog_collecting_info_description, passNumber)));
+    private static void collectBatteryInfoPasses(Context context, AlertDialog dialog, StringBuilder debugInfo, boolean isCharging, int baseProgress) {
+        final CircularProgressIndicator indicator = dialog.findViewById(R.id.debug_dialog_progress_indicator);
+        assert indicator != null;
 
-            String infoBlock = getBatteryInfo(context, passNumber, isCharging);
+        context.getMainExecutor().execute(() -> {
+            dialog.setMessage(context.getString(R.string.debug_dialog_collecting_info_description));
+            indicator.setIndeterminate(false);
+        });
+
+        for (int i = 1; i <= 3; i++) {
+            String infoBlock = getBatteryInfo(context, i, isCharging);
             debugInfo.append(infoBlock);
 
-            // Don't sleep after the final pass.
             if (i < 3) {
-                try {
-                    Thread.sleep(10000);
-                } catch (final InterruptedException e) {
-                    // If the thread is interrupted, restore the interrupted status and stop collecting.
-                    Thread.currentThread().interrupt();
-                    break;
+                // Smoothly increment progress over the 10-second wait.
+                // Each wait period accounts for 25% of the overall progress.
+                int startProgress = baseProgress + (i - 1) * 25;
+                int targetProgress = baseProgress + i * 25;
+
+                int steps = 100;
+
+                for (int step = 1; step <= steps; step++) {
+                    int currentProgress = startProgress + (int) ((targetProgress - startProgress) * ((float) step / steps));
+                    context.getMainExecutor().execute(() -> indicator.setProgress(currentProgress, true));
+                    try {
+                        Thread.sleep(100);
+                    } catch (final InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+                }
+            } else {
+                // Pass 3 is instantaneous. Snap to the maximum progress for this phase.
+                int finalProgress = baseProgress + 50;
+
+                // snap the progress back to 0 before switching to indeterminate
+                if (finalProgress == 50) {
+                    context.getMainExecutor().execute(() -> indicator.setProgress(0, true));
+
+                    try {
+                        Thread.sleep(750);
+                    }
+                    catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+
+                    context.getMainExecutor().execute(() -> {
+                        indicator.setIndeterminate(true);
+                        indicator.setProgress(finalProgress, true);
+                    });
+
+                }
+                else {
+                    context.getMainExecutor().execute(() -> indicator.setProgress(finalProgress, true));
                 }
             }
         }
@@ -123,7 +163,7 @@ public class DebugInfoCollector {
         final int level = batteryIntent.getIntExtra(BatteryManager.EXTRA_LEVEL, 0);
         final long remainingChargeTime = bm.computeChargeTimeRemaining();
 
-        final String powerSource = switch (batteryIntent.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)) {
+        final String powerSource = switch (batteryIntent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)) {
             case BatteryManager.BATTERY_PLUGGED_AC -> "AC";
             case BatteryManager.BATTERY_PLUGGED_USB -> "USB";
             case BatteryManager.BATTERY_PLUGGED_WIRELESS -> "Wireless";

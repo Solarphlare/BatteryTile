@@ -52,6 +52,10 @@ public class PreferencesBottomSheet extends BottomSheetDialogFragment {
 
         binding.infoInTitlePreference.setChecked(preferences.getBoolean("infoInTitle", false));
 
+        binding.liveTileUpdatesPreference.setChecked(preferences.getBoolean("live_tile_updates", false));
+        binding.liveTileUpdatesPreference.setOnClickListener(v -> binding.liveTileUpdatesPreference.toggle());
+        binding.liveTileUpdatesPreference.setOnCheckedChangeListener((self, state) -> preferences.edit().putBoolean("live_tile_updates", state).apply());
+
         binding.tileStateLayout.setOnClickListener(v -> TileStatePickerDialog.show(requireContext(), inflater, this::updateTileStateDescription));
         updateTileStateDescription();
 

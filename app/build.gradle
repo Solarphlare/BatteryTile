@@ -14,6 +14,7 @@ android {
         multiDexEnabled true
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["appNameSuffix"] = ""
     }
 
     buildFeatures {
@@ -32,6 +33,8 @@ android {
         }
         debug {
             pseudoLocalesEnabled true
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["appNameSuffix"] = " Dev"
         }
     }
     compileOptions {

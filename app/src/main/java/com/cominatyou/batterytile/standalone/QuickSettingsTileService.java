@@ -11,15 +11,19 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
+import android.util.Log;
 
 import com.cominatyou.batterytile.standalone.preferences.TileTextFormatter;
 
 import java.time.Duration;
+import java.util.Timer;
+import java.util.TimerTask;
 
 public class QuickSettingsTileService extends TileService {
     private boolean isTappableTileEnabled = false;
     private boolean shouldEmulatePowerSaveTile = false;
     private boolean isCharging = false;
+    private Timer updateTask = null;
 
     private void setActiveLabelText(String text) {
         if (getSharedPreferences("preferences", Context.MODE_PRIVATE).getBoolean("infoInTitle", false)) {
@@ -181,6 +185,21 @@ public class QuickSettingsTileService extends TileService {
 
             setBatteryInfo(batteryChangedIntent);
         }
+
+        if (getSharedPreferences("preferences", MODE_PRIVATE).getBoolean("live_tile_updates", false)) {
+            updateTask = new Timer();
+            updateTask.schedule(new TimerTask() {
+                public void run() {
+                    final Intent batteryStateIntent = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                    assert batteryStateIntent != null;
+                    Log.d("LiveTileUpdatesTask", "Timer lapsed, updating tile");
+
+                    setBatteryInfo(batteryStateIntent);
+                }
+            }, 5000, 5000);
+
+            Log.d("LiveTileUpdatesTask", "Registered timer");
+        }
     }
 
     private int getTileState(boolean isCharging) {
@@ -208,8 +227,15 @@ public class QuickSettingsTileService extends TileService {
         if (isTappableTileEnabled) {
             unregisterReceiver(powerSaveModeReceiver);
         }
+
         if (!shouldEmulatePowerSaveTile) {
+            updateTask.cancel();
             unregisterReceiver(batteryStateReceiver);
+        }
+
+        if (updateTask != null) {
+            Log.d("LiveTileUpdatesTask", "Tearing down timer as tile is no longer visible");
+            updateTask.cancel();
         }
     }
 }

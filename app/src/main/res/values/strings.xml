@@ -63,6 +63,9 @@
     <string name="bottom_sheet_preferences_percentage_as_tile_icon_description">Display the current battery percentage as the tile icon</string>
     <string name="requires_adb_dialog_copy_success">ADB command copied!</string>
     <string name="requires_adb_dialog_copy_button">Copy ADB command</string>
+    <!-- These are certainly translatable, I just don't have the means to translate them -->
+    <string name="live_tile_updates_title" translatable="false">Live tile updates</string>
+    <string name="live_tile_updates_description">Update the tile\'s text every five seconds, as opposed to only when the battery\'s level or state changes.</string>
     <string name="debug_dialog_title">"Collecting Debug Info"</string>
     <string name="debug_dialog_initial_description">This won\'t take very long.</string>
     <string name="debug_dialog_collecting_info_description">Collecting battery info…</string>
